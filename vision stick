@@ -1,0 +1,64 @@
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+#define PIR_PIN  19
+#define BUZZER   26
+
+long duration;
+float distance;
+
+int lastPirState = LOW;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(PIR_PIN, INPUT);
+  pinMode(BUZZER, OUTPUT);
+
+  // Buzzer test
+  digitalWrite(BUZZER, HIGH);
+  delay(300);
+  digitalWrite(BUZZER, LOW);
+
+  delay(9000);  // PIR warm-up
+}
+
+void loop() {
+
+  /* -------- Ultrasonic -------- */
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  duration = pulseIn(ECHO_PIN, HIGH, 30000);
+
+  if (duration > 0) {
+    distance = duration * 0.034 / 2;
+  } else {
+    distance = -1;
+  }
+
+  if (distance != -1 && distance < 15) {
+    digitalWrite(BUZZER, HIGH);
+    Serial.println("OBSTACLE");
+  } else {
+    digitalWrite(BUZZER, LOW);
+  }
+
+  /* -------- PIR -------- */
+  int pirState = digitalRead(PIR_PIN);
+
+  if (pirState == HIGH && lastPirState == LOW) {
+    Serial.println("PERSON_DETECTED");
+    lastPirState = HIGH;
+  }
+
+  if (pirState == LOW && lastPirState == HIGH) {
+    Serial.println("PERSON_LEFT");
+    lastPirState = LOW;
+  }
+  delay(20);
+}
